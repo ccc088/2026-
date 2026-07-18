@@ -1,0 +1,92 @@
+[
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug/ti_msp_dl_config.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/Control/LADRC.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/Control/PID.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/Control/motor.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/Encoder/encoder.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/KEY.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/inv_mpu.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/inv_mpu_dmp_motion_driver.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/mpu6050.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/mspm0_i2c.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MSPM0/clock.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MSPM0/interrupt.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/OLED-hardware-i2c/oled_hardware_i2c.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/Serial/serial.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/TB6612.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/Tracking/Track.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/WIT/wit.c"
+   },
+   {
+      "directory" : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2\" -I\"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c++/v1\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib/clang/18/include\" -isystem\"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/include/c\" -xc",
+      "file"      : "C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/ModeTesting.c"
+   }
+]
