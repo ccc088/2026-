@@ -1,0 +1,19 @@
+{
+  "tick_10ms": 96920,
+  "running": 1,
+  "turn_state": 2,
+  "turn_dir": 1,
+  "raw": "0x00",
+  "line_pos": 2500,
+  "base": 1.5,
+  "delta": 1.5,
+  "left_target": 0.0,
+  "right_target": 3.0,
+  "encoder_left": 0,
+  "encoder_right": -3,
+  "pwm_left": 0,
+  "pwm_right": 189,
+  "yaw": 0.0,
+  "gyro_z": 0,
+  "imu_valid": 0
+}

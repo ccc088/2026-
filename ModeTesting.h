@@ -28,12 +28,12 @@
  *
  * TURN_DELTA_RATIO
  *   位置: ModeTesting.c
- *   当前: 1.0f
+ *   当前: 0.8f
  *   作用: 强制转弯差速比例。
  *         turn_delta = abs(base_speed) * TURN_DELTA_RATIO
  *   调大: 左右轮差速更大，转弯更猛，半径更小。
  *   调小: 转弯更柔，半径更大，锐角可能转不过去。
- *   建议: 转弯半径大先试 1.1/1.2；车乱甩就减小。
+ *   建议: 转弯半径大时小步增加；车乱甩就减小。
  *
  * TURN_SPEED_SCALE
  *   位置: ModeTesting.c

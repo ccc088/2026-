@@ -1,7 +1,7 @@
 # FIXED
 
 Drive/Tracking/Track.o: ../Drive/Tracking/Track.c \
- C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/Tracking/Track.h \
+ C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/Tracking/Track.h \
  ti_msp_dl_config.h \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/devices/msp/msp.h \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/devices/DeviceFamily.h \
@@ -85,7 +85,7 @@ Drive/Tracking/Track.o: ../Drive/Tracking/Track.c \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/dl_wwdt.h \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_interrupt.h \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h
-C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/Tracking/Track.h:
+C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/Tracking/Track.h:
 ti_msp_dl_config.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/devices/msp/msp.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/devices/DeviceFamily.h:

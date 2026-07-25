@@ -29,6 +29,11 @@
 #include "PID.h"
 #include "motor.h"   // 内环直接调用 hal_motor_set() 输出PWM
 #include <string.h>          // memset 用于结构体清零初始化
+#include <math.h>
+
+/* 新车实测约 250 PWM 对应 5 个编码器脉冲/10ms。
+ * 前馈负责保持电机连续转动，PID 只补偿左右轮的速度误差。 */
+#define SPEED_PWM_FEEDFORWARD  50.0f
 
 /*============================================================================
  * 工具函数
@@ -48,6 +53,21 @@ static inline float clamp(float value, float limit) {
     if (value > limit) return limit;
     if (value < -limit) return -limit;
     return value;
+}
+
+/* The feedforward part already consumes target_speed * 50 PWM. Limit the
+ * I term to the remaining output headroom, otherwise a long straight run
+ * leaves both wheels saturated at the PWM limit and steering cannot slow one
+ * side down. */
+static float speed_integral_limit(const CascadePID_t *pid, float target_speed)
+{
+    float headroom;
+
+    if (pid->inner_ki <= 0.0f) {
+        return 0.0f;
+    }
+    headroom = pid->inner_limit - (fabsf(target_speed) * SPEED_PWM_FEEDFORWARD);
+    return (headroom > 0.0f) ? (headroom / pid->inner_ki) : 0.0f;
 }
 
 /*============================================================================
@@ -241,22 +261,35 @@ void InnerLoop_Update(CascadePID_t *pid, float base_speed, float left_speed, flo
      * 如果轮子卡住，误差一直存在，积分会无限增长。
      * 一旦松开轮子，巨大的积分会让PWM拉满，电机飞转。
      * 积分限幅按 inner_limit / Ki 换算，让积分项本身不会超过输出上限。 */
-    float integral_limit = (pid->inner_ki > 0.0f)
-                         ? (pid->inner_limit / pid->inner_ki)
-                         : 1000.0f;
-    pid->inner_integral_left = clamp(pid->inner_integral_left, integral_limit);
+    float left_integral_limit = speed_integral_limit(pid, pid->left_target);
+    pid->inner_integral_left = clamp(pid->inner_integral_left, left_integral_limit);
+    /* 循迹运行时两轮目标不允许跨过零。速度略高于目标时应松开
+     * PWM 滑行，而不是由积分项累积出反向扭矩，否则离散编码器会
+     * 造成正反 PWM 交替，表现为电机一卡一卡。 */
+    if ((base_speed > 0.0f) && (pid->inner_integral_left < 0.0f)) {
+        pid->inner_integral_left = 0.0f;
+    } else if ((base_speed < 0.0f) && (pid->inner_integral_left > 0.0f)) {
+        pid->inner_integral_left = 0.0f;
+    }
 
     /* 位置式PID: P项 + I项 + D项
      * P项: 当前误差 * Kp  — 主要驱动力，"偏差多少补多少"
      * I项: 累积误差 * Ki  — "历史欠账一次还清"（消除稳态静差）
      * D项: 误差变化 * Kd  — "踩刹车"（抑制超调和振荡） */
-    float left_output = pid->inner_kp * left_error                              // P: 比例
+    float left_output = pid->left_target * SPEED_PWM_FEEDFORWARD                // 前馈: 维持目标速度
+                      + pid->inner_kp * left_error                              // P: 比例
                       + pid->inner_ki * pid->inner_integral_left                // I: 积分
                       + pid->inner_kd * (left_error - pid->inner_error_left[0]); // D: 微分
 
     /* 输出限幅 → 转为 PWM 值 (-inner_limit~+inner_limit)
      * 正=前进, 负=后退, 0=停止 */
-    pid->left_pwm = (int16_t)clamp(left_output, pid->inner_limit);
+    left_output = clamp(left_output, pid->inner_limit);
+    if ((base_speed > 0.0f) && (left_output < 0.0f)) {
+        left_output = 0.0f;
+    } else if ((base_speed < 0.0f) && (left_output > 0.0f)) {
+        left_output = 0.0f;
+    }
+    pid->left_pwm = (int16_t)left_output;
 
     /*------------------- ④ 右轮位置式PID -------------------*/
     /* 计算右轮速度误差 */
@@ -264,15 +297,28 @@ void InnerLoop_Update(CascadePID_t *pid, float base_speed, float left_speed, flo
 
     /* 积分项累加 */
     pid->inner_integral_right += right_error;
-    pid->inner_integral_right = clamp(pid->inner_integral_right, integral_limit);
+    float right_integral_limit = speed_integral_limit(pid, pid->right_target);
+    pid->inner_integral_right = clamp(pid->inner_integral_right, right_integral_limit);
+    if ((base_speed > 0.0f) && (pid->inner_integral_right < 0.0f)) {
+        pid->inner_integral_right = 0.0f;
+    } else if ((base_speed < 0.0f) && (pid->inner_integral_right > 0.0f)) {
+        pid->inner_integral_right = 0.0f;
+    }
 
     /* 位置式PID */
-    float right_output = pid->inner_kp * right_error
+    float right_output = pid->right_target * SPEED_PWM_FEEDFORWARD
+                       + pid->inner_kp * right_error
                        + pid->inner_ki * pid->inner_integral_right
                        + pid->inner_kd * (right_error - pid->inner_error_right[0]);
 
     /* 输出限幅 */
-    pid->right_pwm = (int16_t)clamp(right_output, pid->inner_limit);
+    right_output = clamp(right_output, pid->inner_limit);
+    if ((base_speed > 0.0f) && (right_output < 0.0f)) {
+        right_output = 0.0f;
+    } else if ((base_speed < 0.0f) && (right_output > 0.0f)) {
+        right_output = 0.0f;
+    }
+    pid->right_pwm = (int16_t)right_output;
 
     /*------------------- ⑤ 驱动电机 -------------------*/
     /* 直接调用 HAL 层输出 PWM 到 TB6612 驱动芯片

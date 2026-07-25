@@ -16,6 +16,10 @@
 /* ---- Global variables (updated in ISR) ---- */
 static volatile int32_t  encoder1_pulse_count = 0;
 static volatile int32_t  encoder2_pulse_count = 0;
+static volatile uint32_t encoder1_phase_a_edges = 0;
+static volatile uint32_t encoder1_phase_b_edges = 0;
+static volatile uint32_t encoder2_phase_a_edges = 0;
+static volatile uint32_t encoder2_phase_b_edges = 0;
 static volatile uint32_t encoder1_edge_time   = 0;
 static volatile uint32_t encoder2_edge_time   = 0;
 static volatile uint32_t encoder1_pulse_width = 0;
@@ -30,6 +34,7 @@ void TIMG0_IRQHandler(void)
 
     /* CCP0 (PA23): B 相, pulse width */
     if (status & DL_TIMER_INTERRUPT_CC0_UP_EVENT) {
+        encoder1_phase_b_edges++;
         encoder1_pulse_width =
             DL_TimerG_getCaptureCompareValue(CAPTURE_ENCODER_lb_INST, DL_TIMER_CC_0_INDEX);
         DL_TimerG_clearInterruptStatus(CAPTURE_ENCODER_lb_INST, DL_TIMER_INTERRUPT_CC0_UP_EVENT);
@@ -37,6 +42,7 @@ void TIMG0_IRQHandler(void)
 
     /* CCP1 (PA24): A 相, 正交解码判方向 */
     if (status & DL_TIMER_INTERRUPT_CC1_UP_EVENT) {
+        encoder1_phase_a_edges++;
         /* A相上升沿时读取B相电平: B=高→正转加, B=低→反转减 */
         if (DL_GPIO_readPins(GPIOA, DL_GPIO_PIN_23))
             encoder1_pulse_count++;
@@ -58,6 +64,7 @@ void TIMG8_IRQHandler(void)
 
     /* CCP0 (PB6): B 相, pulse width */
     if (status & DL_TIMER_INTERRUPT_CC0_UP_EVENT) {
+        encoder2_phase_b_edges++;
         encoder2_pulse_width =
             DL_TimerG_getCaptureCompareValue(CAPTURE_ENCODER_rb_INST, DL_TIMER_CC_0_INDEX);
         DL_TimerG_clearInterruptStatus(CAPTURE_ENCODER_rb_INST, DL_TIMER_INTERRUPT_CC0_UP_EVENT);
@@ -65,6 +72,7 @@ void TIMG8_IRQHandler(void)
 
     /* CCP1 (PB7): A 相, 正交解码判方向 */
     if (status & DL_TIMER_INTERRUPT_CC1_UP_EVENT) {
+        encoder2_phase_a_edges++;
         /* A相上升沿时读取B相电平: B=高→正转加, B=低→反转减 */
         if (DL_GPIO_readPins(GPIOB, DL_GPIO_PIN_6))
             encoder2_pulse_count++;
@@ -94,8 +102,22 @@ void encoder_init(void)
 /* ---- Pulse count ---- */
 int32_t encoder1_get_count(void) { return encoder1_pulse_count; }
 int32_t encoder2_get_count(void) { return encoder2_pulse_count; }
-void    encoder1_clear(void)      { encoder1_pulse_count = 0; }
-void    encoder2_clear(void)      { encoder2_pulse_count = 0; }
+uint32_t encoder1_get_phase_a_edges(void) { return encoder1_phase_a_edges; }
+uint32_t encoder1_get_phase_b_edges(void) { return encoder1_phase_b_edges; }
+uint32_t encoder2_get_phase_a_edges(void) { return encoder2_phase_a_edges; }
+uint32_t encoder2_get_phase_b_edges(void) { return encoder2_phase_b_edges; }
+void encoder1_clear(void)
+{
+    encoder1_pulse_count = 0;
+    encoder1_phase_a_edges = 0;
+    encoder1_phase_b_edges = 0;
+}
+void encoder2_clear(void)
+{
+    encoder2_pulse_count = 0;
+    encoder2_phase_a_edges = 0;
+    encoder2_phase_b_edges = 0;
+}
 
 /* ---- Speed ---- */
 int32_t encoder1_get_speed(void)

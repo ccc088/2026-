@@ -50,6 +50,7 @@ RMDIR := RMDIR /S/Q
 -include Drive/Serial/subdir_vars.mk
 -include Drive/Tracking/subdir_vars.mk
 -include Drive/WIT/subdir_vars.mk
+-include tools/vendor/bin/subdir_vars.mk
 -include subdir_rules.mk
 -include Drive/Control/subdir_rules.mk
 -include Drive/Encoder/subdir_rules.mk
@@ -60,6 +61,7 @@ RMDIR := RMDIR /S/Q
 -include Drive/Serial/subdir_rules.mk
 -include Drive/Tracking/subdir_rules.mk
 -include Drive/WIT/subdir_rules.mk
+-include tools/vendor/bin/subdir_rules.mk
 -include objects.mk
 
 ifneq ($(MAKECMDGOALS),clean)
@@ -163,7 +165,7 @@ all: $(OBJS) $(GEN_CMDS)
 # Tool invocations
 ModuleTesting.out: $(OBJS) $(GEN_CMDS)
 	@echo 'Arm Linker - building target: "$@"'
-	"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/bin/tiarmclang.exe" @"device.opt"  -march=thumbv6m -mcpu=cortex-m0plus -mfloat-abi=soft -mlittle-endian -mthumb -O2 -gdwarf-3 -Wall -Wl,-m"ModuleTesting.map" -Wl,-i"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source" -Wl,-i"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2" -Wl,-i"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Debug/syscfg" -Wl,-i"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib" -Wl,--diag_wrap=off -Wl,--display_error_number -Wl,--warn_sections -Wl,--xml_link_info="ModuleTesting_linkInfo.xml" -Wl,--rom_model -o "ModuleTesting.out" $(ORDERED_OBJS)
+	"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/bin/tiarmclang.exe" @"device.opt"  -march=thumbv6m -mcpu=cortex-m0plus -mfloat-abi=soft -mlittle-endian -mthumb -O2 -gdwarf-3 -Wall -Wl,-m"ModuleTesting.map" -Wl,-i"D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source" -Wl,-i"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2" -Wl,-i"C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Debug/syscfg" -Wl,-i"D:/Program_code/CCStudio/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib" -Wl,--diag_wrap=off -Wl,--display_error_number -Wl,--warn_sections -Wl,--xml_link_info="ModuleTesting_linkInfo.xml" -Wl,--rom_model -o "ModuleTesting.out" $(ORDERED_OBJS)
 	@echo 'Finished building target: "$@"'
 	@echo ' '
 

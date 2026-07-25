@@ -84,11 +84,11 @@ Drive/MPU6050/mpu6050.o: ../Drive/MPU6050/mpu6050.c \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/dl_wwdt.h \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_interrupt.h \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h \
- C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/inv_mpu.h \
- C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/inv_mpu_dmp_motion_driver.h \
- C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/mpu6050.h \
- C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/mspm0_i2c.h \
- C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MSPM0/interrupt.h
+ C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/inv_mpu.h \
+ C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/inv_mpu_dmp_motion_driver.h \
+ C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/mpu6050.h \
+ C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/mspm0_i2c.h \
+ C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MSPM0/interrupt.h
 ti_msp_dl_config.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/devices/msp/msp.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/devices/DeviceFamily.h:
@@ -172,8 +172,8 @@ D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/dl_vref.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/dl_wwdt.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_interrupt.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h:
-C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/inv_mpu.h:
-C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/inv_mpu_dmp_motion_driver.h:
-C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/mpu6050.h:
-C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/mspm0_i2c.h:
-C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MSPM0/interrupt.h:
+C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/inv_mpu.h:
+C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/inv_mpu_dmp_motion_driver.h:
+C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/mpu6050.h:
+C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/mspm0_i2c.h:
+C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MSPM0/interrupt.h:

@@ -217,10 +217,13 @@ int Read_Quad(void)
 
     int result;
 
-    do
-    {
-        result = dmp_read_fifo(gyro, accel, quat, &sensor_timestamp, &sensors, &more);
-    }while(more);
+    /*
+     * Do not drain the FIFO in an unbounded loop here.  This function is
+     * called from the 10 ms control loop; when the DMP keeps reporting more
+     * samples, the old loop could starve motor control and UART polling.
+     * One fresh sample per control tick is sufficient for telemetry.
+     */
+    result = dmp_read_fifo(gyro, accel, quat, &sensor_timestamp, &sensors, &more);
 
     if(result)
         return -1;

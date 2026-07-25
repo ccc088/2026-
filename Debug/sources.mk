@@ -128,4 +128,5 @@ Drive/OLED-hardware-i2c \
 Drive/Serial \
 Drive/Tracking \
 Drive/WIT \
+tools/vendor/bin \
 

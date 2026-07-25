@@ -43,6 +43,12 @@ int32_t encoder1_get_count(void);
 /** @brief 获取编码器2累计脉冲数 */
 int32_t encoder2_get_count(void);
 
+/** @brief Read diagnostic edge counters for physical A/B input pins. */
+uint32_t encoder1_get_phase_a_edges(void);
+uint32_t encoder1_get_phase_b_edges(void);
+uint32_t encoder2_get_phase_a_edges(void);
+uint32_t encoder2_get_phase_b_edges(void);
+
 /** @brief 编码器1脉冲计数清零 */
 void encoder1_clear(void);
 

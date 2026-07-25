@@ -2,10 +2,10 @@
 
 Drive/MPU6050/inv_mpu_dmp_motion_driver.o: \
  ../Drive/MPU6050/inv_mpu_dmp_motion_driver.c \
- C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/inv_mpu.h \
- C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/inv_mpu_dmp_motion_driver.h \
- C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/dmpKey.h \
- C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/dmpmap.h \
+ C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/inv_mpu.h \
+ C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/inv_mpu_dmp_motion_driver.h \
+ C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/dmpKey.h \
+ C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/dmpmap.h \
  ti_msp_dl_config.h \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/devices/msp/msp.h \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/devices/DeviceFamily.h \
@@ -89,11 +89,11 @@ Drive/MPU6050/inv_mpu_dmp_motion_driver.o: \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/dl_wwdt.h \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_interrupt.h \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h \
- C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MSPM0/clock.h
-C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/inv_mpu.h:
-C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/inv_mpu_dmp_motion_driver.h:
-C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/dmpKey.h:
-C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/dmpmap.h:
+ C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MSPM0/clock.h
+C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/inv_mpu.h:
+C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/inv_mpu_dmp_motion_driver.h:
+C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/dmpKey.h:
+C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/dmpmap.h:
 ti_msp_dl_config.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/devices/msp/msp.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/devices/DeviceFamily.h:
@@ -177,4 +177,4 @@ D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/dl_vref.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/dl_wwdt.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_interrupt.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h:
-C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MSPM0/clock.h:
+C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MSPM0/clock.h:

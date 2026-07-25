@@ -388,7 +388,7 @@ static const DL_TimerG_CaptureConfig gCAPTURE_ENCODER_laCaptureConfig = {
     .captureMode    = DL_TIMER_CAPTURE_MODE_EDGE_TIME_UP,
     .period         = CAPTURE_ENCODER_la_INST_LOAD_VALUE,
     .startTimer     = DL_TIMER_STOP,
-    .edgeCaptMode   = DL_TIMER_CAPTURE_EDGE_DETECTION_MODE_EDGE,
+    .edgeCaptMode   = DL_TIMER_CAPTURE_EDGE_DETECTION_MODE_RISING,
     .inputChan      = DL_TIMER_INPUT_CHAN_1,
     .inputInvMode   = DL_TIMER_CC_INPUT_INV_NOINVERT,
 };
@@ -458,7 +458,7 @@ static const DL_TimerG_CaptureConfig gCAPTURE_ENCODER_raCaptureConfig = {
     .captureMode    = DL_TIMER_CAPTURE_MODE_EDGE_TIME_UP,
     .period         = CAPTURE_ENCODER_ra_INST_LOAD_VALUE,
     .startTimer     = DL_TIMER_STOP,
-    .edgeCaptMode   = DL_TIMER_CAPTURE_EDGE_DETECTION_MODE_EDGE,
+    .edgeCaptMode   = DL_TIMER_CAPTURE_EDGE_DETECTION_MODE_RISING,
     .inputChan      = DL_TIMER_INPUT_CHAN_1,
     .inputInvMode   = DL_TIMER_CC_INPUT_INV_NOINVERT,
 };
@@ -524,8 +524,8 @@ SYSCONFIG_WEAK void SYSCFG_DL_I2C_OLED_init(void) {
 
     /* Configure Controller Mode */
     DL_I2C_resetControllerTransfer(I2C_OLED_INST);
-    /* Set frequency to 100000 Hz*/
-    DL_I2C_setTimerPeriod(I2C_OLED_INST, 31);
+    /* Set frequency to 400000 Hz*/
+    DL_I2C_setTimerPeriod(I2C_OLED_INST, 7);
     DL_I2C_setControllerTXFIFOThreshold(I2C_OLED_INST, DL_I2C_TX_FIFO_LEVEL_EMPTY);
     DL_I2C_setControllerRXFIFOThreshold(I2C_OLED_INST, DL_I2C_RX_FIFO_LEVEL_BYTES_1);
     DL_I2C_enableControllerClockStretching(I2C_OLED_INST);
@@ -624,13 +624,17 @@ SYSCONFIG_WEAK void SYSCFG_DL_UART_EXTEND_init(void)
     DL_UART_Main_init(UART_EXTEND_INST, (DL_UART_Main_Config *) &gUART_EXTENDConfig);
     /*
      * Configure baud rate by setting oversampling and baud rate divisors.
-     *  Target baud rate: 115200
-     *  Actual baud rate: 115211.52
+     *  Target baud rate: 9600
+     *  Actual baud rate: 9600.24
      */
     DL_UART_Main_setOversampling(UART_EXTEND_INST, DL_UART_OVERSAMPLING_RATE_16X);
-    DL_UART_Main_setBaudRateDivisor(UART_EXTEND_INST, UART_EXTEND_IBRD_32_MHZ_115200_BAUD, UART_EXTEND_FBRD_32_MHZ_115200_BAUD);
+    DL_UART_Main_setBaudRateDivisor(UART_EXTEND_INST, UART_EXTEND_IBRD_32_MHZ_9600_BAUD, UART_EXTEND_FBRD_32_MHZ_9600_BAUD);
 
 
+    /* Configure FIFOs */
+    DL_UART_Main_enableFIFOs(UART_EXTEND_INST);
+    DL_UART_Main_setRXFIFOThreshold(UART_EXTEND_INST, DL_UART_RX_FIFO_LEVEL_ONE_ENTRY);
+    DL_UART_Main_setTXFIFOThreshold(UART_EXTEND_INST, DL_UART_TX_FIFO_LEVEL_1_2_EMPTY);
 
     DL_UART_Main_enable(UART_EXTEND_INST);
 }

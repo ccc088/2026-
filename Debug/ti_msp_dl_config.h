@@ -156,7 +156,7 @@ extern "C" {
 #define I2C_OLED_INST                                                       I2C0
 #define I2C_OLED_INST_IRQHandler                                 I2C0_IRQHandler
 #define I2C_OLED_INST_INT_IRQN                                     I2C0_INT_IRQn
-#define I2C_OLED_BUS_SPEED_HZ                                             100000
+#define I2C_OLED_BUS_SPEED_HZ                                             400000
 #define GPIO_I2C_OLED_SDA_PORT                                             GPIOA
 #define GPIO_I2C_OLED_SDA_PIN                                      DL_GPIO_PIN_0
 #define GPIO_I2C_OLED_IOMUX_SDA                                   (IOMUX_PINCM1)
@@ -210,9 +210,9 @@ extern "C" {
 #define GPIO_UART_EXTEND_IOMUX_TX                                (IOMUX_PINCM59)
 #define GPIO_UART_EXTEND_IOMUX_RX_FUNC                 IOMUX_PINCM35_PF_UART3_RX
 #define GPIO_UART_EXTEND_IOMUX_TX_FUNC                 IOMUX_PINCM59_PF_UART3_TX
-#define UART_EXTEND_BAUD_RATE                                           (115200)
-#define UART_EXTEND_IBRD_32_MHZ_115200_BAUD                                 (17)
-#define UART_EXTEND_FBRD_32_MHZ_115200_BAUD                                 (23)
+#define UART_EXTEND_BAUD_RATE                                             (9600)
+#define UART_EXTEND_IBRD_32_MHZ_9600_BAUD                                  (208)
+#define UART_EXTEND_FBRD_32_MHZ_9600_BAUD                                   (21)
 
 
 

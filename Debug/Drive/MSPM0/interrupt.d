@@ -85,8 +85,8 @@ Drive/MSPM0/interrupt.o: ../Drive/MSPM0/interrupt.c \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_interrupt.h \
  D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h \
  ../Drive/MSPM0/interrupt.h ../Drive/MSPM0/clock.h \
- C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/mpu6050.h \
- C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/WIT/wit.h
+ C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/mpu6050.h \
+ C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/WIT/wit.h
 ti_msp_dl_config.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/devices/msp/msp.h:
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/devices/DeviceFamily.h:
@@ -172,5 +172,5 @@ D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_interru
 D:/Program_code/CCStudio/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h:
 ../Drive/MSPM0/interrupt.h:
 ../Drive/MSPM0/clock.h:
-C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/MPU6050/mpu6050.h:
-C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(2)/ModuleTesting2/Drive/WIT/wit.h:
+C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/MPU6050/mpu6050.h:
+C:/Users/coolCHEN/workspace_ccstheia/ModuleTesting(updata)/ModuleTesting(upset)/ModuleTesting2/Drive/WIT/wit.h:
