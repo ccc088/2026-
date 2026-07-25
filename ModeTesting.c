@@ -96,7 +96,9 @@ static int16_t  telemetry_encoder_right;
 #define TURN_CENTER_RECENT_TICKS  20U
 #define TURN_LOST_CONFIRM_TICKS   2U
 #define TURN_RECOVER_CONFIRM_TICKS 10U
-#define TURN_FORCE_TIMEOUT_TICKS  120U
+/* 强制转弯后允许 2.0 s 重新扫到中线；超时仍停车，避免真正丢线时
+ * 一直单侧转向。控制周期为 10 ms。 */
+#define TURN_FORCE_TIMEOUT_TICKS  200U
 #define LINE_LOST_HOLD_TICKS       3U
 #define ENCODER_GLITCH_LIMIT      20
 #define TURN_PRE_SPEED_SCALE       0.75f
@@ -331,7 +333,6 @@ static void cancel_turn_arm(void)
     turn_arm_ticks = 0;
     turn_arm_elapsed_ticks = 0;
     turn_lost_ticks = 0;
-    pid.filter_output = 0.0f;
 }
 #endif
 
@@ -652,7 +653,10 @@ int main(void)
     /* 六路模块每相邻一路的位置变化是 500。旧参数 0.006/0.005/4.0
      * 会在一次采样跳变时把差速顶到接近基础速度，直线容易蛇形甚至脱线。
      * 强制转弯仍由 turn_delta_ratio 单独控制，不受这里影响。 */
-    PID_SetLine_P(&pid, 0.003f, 0.001f, 2.0f);
+    /* D 从 0.001 小幅提高到 0.0015：车偏离轨迹时更早加大修正，
+     * 回线时则更早减小修正，用于抑制直线左右摆。仍由 2.0 的限幅
+     * 限制单次灰度跳变造成的最大差速。 */
+    PID_SetLine_P(&pid, 0.003f, 0.0015f, 2.0f);
     /* 新车前进时编码器计数为负，反馈会在进入内环前统一换算为正。
      * 编码器每 10 ms 只有几个脉冲，速度环 D=20 会把量化跳变放大成
      * PWM 正反跳变，因此先禁用速度环微分项。 */
@@ -785,11 +789,68 @@ int main(void)
                         turn_lost_ticks = 0U;
                         line_lost_ticks = 0U;
                         OuterLoop_Update_Line(&pid, -(float)line_pos);
+
+                        /* 锐角的方向必须在“线还可见”时确定。过去的实现
+                         * 等全白后才用 last_position 猜方向；灰度阵列扫过
+                         * 尖端时，最后的加权位置可能已经翻到对侧，导致
+                         * 应右转却强制左转。逻辑 raw 的 bit0 是车左外侧、
+                         * bit5 是车右外侧；delta 正为左转、负为右转。 */
+                        if ((turn_cooldown_ticks == 0U)
+                            && (turn_startup_ticks >= TURN_STARTUP_SETTLE_TICKS)
+                            && (turn_center_recent_ticks > 0U)
+                            && (raw != 0x3FU)) {
+                            int8_t candidate_dir = 0;
+
+                            if ((raw & 0x21U) == 0x01U) {
+                                candidate_dir = 1;   /* 左外侧 → 左锐角 */
+                            } else if ((raw & 0x21U) == 0x20U) {
+                                candidate_dir = -1;  /* 右外侧 → 右锐角 */
+                            }
+
+                            if (candidate_dir != 0) {
+                                if (turn_dir == candidate_dir) {
+                                    if (turn_arm_ticks < TURN_ARM_CONFIRM_TICKS) {
+                                        turn_arm_ticks++;
+                                    }
+                                } else {
+                                    turn_dir = candidate_dir;
+                                    turn_arm_ticks = 1U;
+                                }
+                                if (turn_arm_ticks >= TURN_ARM_CONFIRM_TICKS) {
+                                    turn_state = 1U;
+                                    turn_arm_elapsed_ticks = 0U;
+                                    turn_lost_ticks = 0U;
+                                }
+                            } else {
+                                turn_arm_ticks = 0U;
+                                turn_dir = 0;
+                            }
+                        }
                     }
                     break;
 
-                case 1: /* Compatibility with an interrupted old firmware */
-                    cancel_turn_arm();
+                case 1: /* 已锁定锐角方向，等待同一方向的丢线 */
+                    if (raw == 0U) {
+                        if (turn_lost_ticks < TURN_LOST_CONFIRM_TICKS) {
+                            turn_lost_ticks++;
+                        }
+                        if (turn_lost_ticks >= TURN_LOST_CONFIRM_TICKS) {
+                            /* turn_dir 来自丢线前的外侧传感器，不再受尖端
+                             * 经过后的 last_position 影响。 */
+                            enter_forced_turn();
+                        }
+                    } else {
+                        turn_lost_ticks = 0U;
+                        turn_arm_elapsed_ticks++;
+                        OuterLoop_Update_Line(&pid, -(float)line_pos);
+
+                        /* 回到中间或等候太久说明只是普通弯道/误触发，
+                         * 取消预判并继续正常循线。 */
+                        if ((raw & 0x0CU) != 0U
+                            || (turn_arm_elapsed_ticks >= TURN_ARM_TIMEOUT_TICKS)) {
+                            cancel_turn_arm();
+                        }
+                    }
                     break;
 
                 case 2: /* 强制转弯 */
