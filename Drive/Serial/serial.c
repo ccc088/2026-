@@ -10,7 +10,7 @@
 #define SERIAL_SOF0             0xAAU
 #define SERIAL_SOF1             0x55U
 #define SERIAL_MAX_PAYLOAD       48U
-#define SERIAL_TX_BUFFER_SIZE   256U
+#define SERIAL_TX_BUFFER_SIZE   512U
 
 typedef enum {
     RX_WAIT_SOF0 = 0,
@@ -362,7 +362,7 @@ uint16_t serial_get_rx_command_count(void)
 
 void serial_printf(const char *format, ...)
 {
-    char text[192];
+    char text[256];
     va_list args;
     size_t length;
     size_t index;

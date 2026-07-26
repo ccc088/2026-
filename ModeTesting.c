@@ -1,11 +1,10 @@
 ﻿/*
- * ModuleTesting - 循迹小车主控制程序
+ * 模块测试 - 循迹小车主控制程序
  * 架构: SysTick 100Hz 标志位驱动
  *
  * 按键:
  *   Key1: 停车
  *   Key2: 启动循迹
- *   Key3: 切换 VOFA 观测数据组
  *
  * OLED: 左=外环PD 右=实际速度
  */
@@ -15,78 +14,83 @@
 #include "Drive/Control/motor.h"
 #include "Drive/Encoder/encoder.h"
 #include "Drive/Tracking/Track.h"
-#include "Drive/Serial/serial.h"
+/* #include "Drive/Serial/serial.h" */  /* 蓝牙/串口通信当前停用 */
 #include "Drive/WIT/wit.h"
 #include <stdio.h>
 #include <string.h>
 
-/* Communication build switches: enable HC-05 binary command/telemetry and
- * exclude the VOFA text-diagnostic path. */
-#define BLUETOOTH_BINARY_PROTOCOL 1U
-#define VOFA_DIAGNOSTIC_ENABLE    0U
+/* 蓝牙（HC-05/HC-06）、VOFA 串口收发及其参数下发功能已全部停用。
+ * 原实现保留在下方 #if 0 块中，方便后续需要时恢复，不参与本次控制。 */
 
-/* Vehicle run state: 1 while line-following control is allowed to drive motors. */
+/* 小车运行状态：1 表示允许循迹控制驱动电机。 */
 static uint8_t  running    = 0;
-/* Corner state machine: 0=normal following, 1=reserved/armed, 2=forced turn. */
+/* 弯道状态机：0=正常循迹，1=预判锁定，2=强制转弯，3=回线确认。 */
 static uint8_t  turn_state = 0;
-/* Suppresses one speed-loop update immediately after a start command. */
+/* 启动命令后的首个周期跳过速度环更新。 */
 static uint8_t  skip_control_once = 0;
-/* Number of 10 ms periods spent in the current forced-turn state. */
+/* 当前强制转弯状态已经持续的 10 ms 周期数。 */
 static uint8_t  turn_force_ticks = 0;
-/* Consecutive outer-sensor samples confirming a prospective turn. */
+/* 连续外侧传感器采样数，用于确认预判转弯。 */
 static uint8_t  turn_arm_ticks = 0;
-/* Total 10 ms duration of the current prospective-turn observation. */
+/* 当前预判转弯观察已经持续的总 10 ms 周期数。 */
 static uint8_t  turn_arm_elapsed_ticks = 0;
-/* Consecutive lost-line samples used to confirm a turn after prediction. */
+/* 预判后连续丢线采样数，用于确认需要转弯。 */
 static uint8_t  turn_lost_ticks = 0;
-/* Consecutive centre-line samples required to leave a forced turn. */
+/* 退出强制转弯所需的连续中线采样数。 */
 static uint8_t  turn_reacquire_ticks = 0;
-/* Consecutive stable samples after the line has been reacquired. */
+/* 重新扫到线后的连续稳定采样数。 */
 static uint8_t  turn_recover_ticks = 0;
-/* Post-turn lockout duration that blocks new outer-sensor triggers. */
+/* 转弯后屏蔽新的外侧传感器触发的锁定时长。 */
 static uint8_t  turn_cooldown_ticks = 0;
-/* Startup settling duration for the line sensors, in 10 ms periods. */
+/* 循迹传感器启动稳定时长，单位为 10 ms 周期。 */
 static uint8_t  turn_startup_ticks = 0;
-/* Recent-centre-line validity window, refreshed when centre sensors see a line. */
+/* 最近扫到中线的有效窗口；中间传感器扫到线时刷新。 */
 static uint8_t  turn_center_recent_ticks = 0;
-/* Consecutive all-white samples; used for conservative line-loss handling. */
+/* 连续全白采样数，用于保守处理丢线。 */
 static uint8_t  line_lost_ticks = 0;
-/* Forced-turn direction: +1 left, -1 right, 0 no active turn. */
+/* 强制转向命令：+1 为实车左转，-1 为实车右转，0 表示未转弯。 */
 static int8_t   turn_dir   = 0;
-/* Nominal forward wheel speed used as the base command for both wheels. */
-static float    base_speed = 2.0f;
-/* Complete cascade-controller runtime state and its tunable gains. */
+/* 两轮共用的标称前进基础速度。 */
+static float    base_speed = 3.0f;
+/* 串级控制器的完整运行状态和可调增益。 */
 static CascadePID_t pid;
-/* Low-pass-filtered forward encoder speeds for the left and right wheels. */
+/* 左右轮经过低通滤波后的前进编码器速度。 */
 static float    enc_lf = 0.0f, enc_rf = 0.0f;
-/* Forced-turn differential speed as a fraction of the base speed. */
-static float    turn_delta_ratio = 0.8f;
-/* Base-speed multiplier applied while a forced turn is active. */
-static float    turn_speed_scale = 0.5f;
-/* Slew-limited base speed actually supplied to the inner speed loop. */
+/* 强制转弯差速占基础速度的比例。 */
+static float    turn_delta_ratio = 0.3f;
+/* 强制转弯期间使用的基础速度倍率。 */
+static float    turn_speed_scale = 0.55f;
+/* 经斜坡限制后实际送入速度内环的基础速度。 */
 static float    runtime_base_speed = 0.0f;
-/* Minimum forced-turn time, expressed in 10 ms control periods. */
-static uint8_t  turn_min_ticks = 20U;
-/* Number of centre-line samples required before ending a forced turn. */
+/* 最小强制转弯时间，单位为 10 ms。120 ms 可避免入弯前旧线
+ * 立即取消真正的直角转弯。 */
+static uint8_t  turn_min_ticks = 12U;
+/* 结束强制转弯前所需的中线采样次数。 */
 static uint8_t  turn_center_confirm_ticks = 3U;
-/* Lockout time after a forced turn, expressed in 10 ms control periods. */
+/* 强制转弯后的锁定时间，单位为 10 ms 控制周期。 */
 static uint8_t  turn_cooldown_limit_ticks = 12U;
-/* Absolute line-position threshold for inferring direction after a lost line. */
+/* 丢线后推断转向方向时使用的线位置绝对值阈值。 */
 static int16_t  lost_turn_pos_threshold = 800;
-/* Weight of the newest encoder sample in the speed feedback low-pass filter. */
+/* Key2 启动且位于线上时记录的传感器位置；用于消除六路阵列中心位于
+ * 两个中间探头之间所产生的不可避免的 +/-500 偏置。 */
+static int16_t  line_center_offset = 0;
+/* Key2 后首次得到有效黑线采样时置为 1。 */
+static uint8_t  line_center_calibrated = 0U;
+/* 速度反馈低通滤波中最新编码器采样的权重。 */
 static float    encoder_filter_alpha = 0.3f;
-/* Monotonic 10 ms control-loop counter used in Bluetooth telemetry. */
+#if 0 /* 蓝牙二进制遥测缓存：当前停用 */
+/* 用于蓝牙遥测的单调递增 10 ms 控制周期计数。 */
 static uint32_t control_tick_10ms;
-/* Indicates whether the IMU data included in the current telemetry frame is valid. */
+/* 表示当前遥测帧中的 IMU 数据是否有效。 */
 static uint8_t  imu_valid;
-#if BLUETOOTH_BINARY_PROTOCOL
-/* Latest six-channel line-sensor bitmap, retained until the telemetry frame is sent. */
+/* 旧电脑端二进制遥测缓存：手机文本模式下不使用。 */
+/* 最新六路循迹传感器位图，保留到发送遥测帧时使用。 */
 static uint8_t  telemetry_raw;
-/* Latest calculated line position, retained until the telemetry frame is sent. */
+/* 最新计算的线位置，保留到发送遥测帧时使用。 */
 static int16_t  telemetry_line_pos;
-/* Latest unfiltered left encoder speed sample for binary telemetry. */
+/* 用于二进制遥测的最新未滤波左编码器速度采样。 */
 static int16_t  telemetry_encoder_left;
-/* Latest unfiltered right encoder speed sample for binary telemetry. */
+/* 用于二进制遥测的最新未滤波右编码器速度采样。 */
 static int16_t  telemetry_encoder_right;
 #endif
 #define TURN_STARTUP_SETTLE_TICKS 30U
@@ -96,7 +100,7 @@ static int16_t  telemetry_encoder_right;
 #define TURN_CENTER_RECENT_TICKS  20U
 #define TURN_LOST_CONFIRM_TICKS   2U
 #define TURN_RECOVER_CONFIRM_TICKS 10U
-/* 强制转弯后允许 2.0 s 重新扫到中线；超时仍停车，避免真正丢线时
+/* 强制转弯后允许 2.0 s 重新扫到线；超时仍停车，避免真正丢线时
  * 一直单侧转向。控制周期为 10 ms。 */
 #define TURN_FORCE_TIMEOUT_TICKS  200U
 #define LINE_LOST_HOLD_TICKS       3U
@@ -105,14 +109,13 @@ static int16_t  telemetry_encoder_right;
 #define TURN_RECOVER_SPEED_SCALE   0.65f
 #define TURN_DECEL_PER_TICK        0.20f
 #define TURN_ACCEL_PER_TICK        0.04f
-/* Temporary safety mode for the new vehicle: keep normal line following,
- * but never let a transient sensor pattern enter the corner state machine.
- * This isolates the startup left turn and verifies speed feedback first. */
+/* 新车临时安全模式：保持正常循迹，但不让瞬态传感器模式进入弯道状态机。
+ * 用于隔离启动左转问题并优先验证速度反馈。 */
 #define TURN_DIAGNOSTIC_MODE       0U
 #define TELEMETRY_PERIOD_TICKS     1U
-#define VOFA_PERIOD_TICKS          20U
-#define VOFA_GROUP_COUNT           6U
-/* Debounced key state: current, previous, falling-edge (press), rising-edge (release). */
+/* 手机遥测以 9600 波特率每 500 ms 发送一次完整快照。 */
+#define PHONE_TELEMETRY_PERIOD_TICKS 50U
+/* 消抖后的按键状态：当前值、上次值、按下沿和释放沿。 */
 unsigned char Key_Val, Key_Old, Key_Down, Key_Up;
 
 static float get_runtime_base_speed(void);
@@ -123,69 +126,33 @@ static uint8_t encoder_sample_is_valid(int16_t sample)
         && (sample <= ENCODER_GLITCH_LIMIT);
 }
 
-#if VOFA_DIAGNOSTIC_ENABLE
-/* VOFA+ FireWater text stream. UART_EXTEND currently runs at 9600 baud, so
- * print one compact group at 5 Hz instead of formatting every variable in
- * every 10 ms control tick. Press Key3 to cycle through groups 1..6. */
-static uint8_t vofa_group;
-
-static void vofa_send_group(uint8_t raw, int16_t line_pos,
-                            const encoder_speed_t *enc)
+#if 0 /* 手机蓝牙文本遥测：当前停用 */
+/* 手机可读文本遥测：每次更新以三行短文本包含全部实时值和调参参数，
+ * 因而不需要物理按键来选择诊断分组。 */
+static void phone_send_telemetry(uint8_t raw, int16_t line_pos,
+                                 const encoder_speed_t *enc)
 {
     static uint8_t print_ticks;
 
-    if (++print_ticks < VOFA_PERIOD_TICKS) {
+    if (++print_ticks < PHONE_TELEMETRY_PERIOD_TICKS) {
         return;
     }
     print_ticks = 0U;
 
-    switch (vofa_group) {
-    case 0: /* Group 1: sensor and line state */
-        serial_printf("grp:1,gpio:%u,raw:%u,pos:%d,lost:%u,state:%u,dir:%d\r\n",
-                      track_get_raw_gpio(), raw, line_pos, (raw == 0U) ? 1U : 0U,
-                      turn_state, turn_dir);
-        break;
-
-    case 1: /* Group 2: line outer loop */
-        serial_printf("grp:2,base:%.2f,delta:%.2f,df:%.2f,tl:%.2f,tr:%.2f\r\n",
-                      get_runtime_base_speed(), pid.delta_speed, pid.filter_output,
-                      pid.left_target, pid.right_target);
-        break;
-
-    case 2: /* Group 3: raw and filtered encoder feedback */
-        serial_printf("grp:3,el:%d,er:%d,fl:%.2f,fr:%.2f,cl:%ld,cr:%ld\r\n",
-                      enc->left, enc->right, enc_lf, enc_rf,
-                      (long)encoder1_get_count(), (long)encoder2_get_count());
-        break;
-
-    case 3: /* Group 4: speed-loop error and PWM */
-        serial_printf("grp:4,tl:%.2f,tr:%.2f,fl:%.2f,fr:%.2f,pl:%d,pr:%d,elr:%.2f,err:%.2f\r\n",
-                      pid.left_target, pid.right_target, enc_lf, enc_rf,
-                      pid.left_pwm, pid.right_pwm,
-                      pid.left_target - enc_lf, pid.right_target - enc_rf);
-        break;
-
-    case 4: /* Group 5: active line and speed PID parameters */
-        serial_printf("grp:5,bset:%.2f,lkp:%.4f,lkd:%.4f,llim:%.2f,skp:%.2f,ski:%.2f,skd:%.2f,slim:%.0f\r\n",
-                      base_speed, pid.line_kp, pid.line_kd, pid.line_limit,
-                      pid.inner_kp, pid.inner_ki, pid.inner_kd, pid.inner_limit);
-        break;
-
-    default: /* Group 6: turn and filter parameters */
-        serial_printf("grp:6,ratio:%.2f,scale:%.2f,tmin:%u,center:%u,cool:%u,lostp:%d,af:%.2f,aenc:%.2f\r\n",
-                      turn_delta_ratio, turn_speed_scale, turn_min_ticks,
-                      turn_center_confirm_ticks, turn_cooldown_limit_ticks,
-                      lost_turn_pos_threshold, pid.filter_alpha, encoder_filter_alpha);
-        break;
-    }
-}
-
-static void vofa_next_group(void)
-{
-    vofa_group++;
-    if (vofa_group >= VOFA_GROUP_COUNT) {
-        vofa_group = 0U;
-    }
+    serial_printf("tel1,gpio:%u,raw:%u,pos:%d,lost:%u,st:%u,dir:%d,base:%.2f,delta:%.2f,filt:%.2f,tl:%.2f,tr:%.2f\r\n",
+                  track_get_raw_gpio(), raw, line_pos, (raw == 0U) ? 1U : 0U,
+                  turn_state, turn_dir, get_runtime_base_speed(), pid.delta_speed,
+                  pid.filter_output, pid.left_target, pid.right_target);
+    serial_printf("tel2,el:%d,er:%d,fl:%.2f,fr:%.2f,cl:%ld,cr:%ld,pl:%d,pr:%d,err:%.2f\r\n",
+                  enc->left, enc->right, enc_lf, enc_rf,
+                  (long)encoder1_get_count(), (long)encoder2_get_count(),
+                  pid.left_pwm, pid.right_pwm, pid.left_target - enc_lf);
+    serial_printf("cfg,bset:%.2f,lkp:%.4f,lkd:%.4f,llim:%.2f,skp:%.2f,ski:%.2f,skd:%.2f,slim:%.0f,ratio:%.2f,scale:%.2f,tmin:%u,center:%u,cool:%u,lostp:%d,af:%.2f,aenc:%.2f\r\n",
+                  base_speed, pid.line_kp, pid.line_kd, pid.line_limit,
+                  pid.inner_kp, pid.inner_ki, pid.inner_kd, pid.inner_limit,
+                  turn_delta_ratio, turn_speed_scale, turn_min_ticks,
+                  turn_center_confirm_ticks, turn_cooldown_limit_ticks,
+                  lost_turn_pos_threshold, pid.filter_alpha, encoder_filter_alpha);
 }
 #endif
 
@@ -208,7 +175,8 @@ static void display_update(void)//oled屏幕显示内容
 {
     char buf[24];
 
-    sprintf(buf, "B:%5u F:%5u ", serial_get_rx_byte_count(), serial_get_rx_command_count());
+    /* 蓝牙/串口统计已停用，保留首行 OLED 区域但不访问 UART。 */
+    sprintf(buf, "BT: OFF        ");
     OLED_ShowString(0, 0, (uint8_t*)buf, 8);
     sprintf(buf, "O KP:%5.3f     ", pid.line_kp);
     OLED_ShowString(0, 1, (uint8_t*)buf, 8);
@@ -232,9 +200,8 @@ static void display_update_runtime_status(void)
     char text[22];
     uint8_t length;
 
-    /* OLED_ShowChar performs several blocking I2C transactions. Updating one
-     * character at a time keeps each 10 ms control period bounded while this
-     * dynamic status row is completely refreshed in about 160 ms. */
+    /* OLED_ShowChar 会执行多次阻塞式 I2C 事务。每次只更新一个字符，
+     * 可使每个 10 ms 控制周期耗时受限，同时约 160 ms 刷新完整状态行。 */
     sprintf(text, "RUN:%u S:%u D:%5.2f  ", running, turn_state, pid.delta_speed);
     length = (uint8_t)strlen(text);
     if (column >= length) {
@@ -261,6 +228,8 @@ static void control_reset_runtime(void)
     enc_lf = 0.0f;
     enc_rf = 0.0f;
     runtime_base_speed = base_speed;
+    line_center_offset = 0;
+    line_center_calibrated = 0U;
     track_reset_position();
     hal_encoder_reset();
     PID_Reset(&pid);
@@ -272,7 +241,7 @@ static float get_turn_delta(void)
     float runtime_abs = (runtime_base_speed < 0.0f) ? -runtime_base_speed : runtime_base_speed;
     float delta = base_abs * turn_delta_ratio;
 
-    /* Keep the inner wheel from reversing while the turn speed is reduced. */
+    /* 转弯降速时避免内侧轮反转。 */
     return (delta < runtime_abs) ? delta : runtime_abs;
 }
 
@@ -314,9 +283,8 @@ static void enter_forced_turn(void)
     turn_lost_ticks = 0;
     turn_reacquire_ticks = 0;
     turn_recover_ticks = 0;
-    /* The inside wheel changes from normal forward tracking to a zero-speed
-     * target. Discard only its old speed-integral carry-over so it does not
-     * keep pushing straight through the first part of a sharp turn. */
+    /* 内侧轮由正常前进循迹切换为零速度目标。只清除其旧速度积分，
+     * 避免积分残留在急弯初段继续推动小车直行。 */
     if (turn_dir > 0) {
         pid.inner_integral_left = 0.0f;
     } else {
@@ -339,8 +307,8 @@ static void cancel_turn_arm(void)
 static void control_start(void)
 {
     control_reset_runtime();
-    /* A full parameter screen is allowed before the motors are enabled.
-     * During motion only display_update_runtime_status() is used. */
+    /* 电机使能前允许完整刷新参数界面；运动中只使用
+     * display_update_runtime_status() 更新运行状态。 */
     display_update();
     skip_control_once = 1U;
     running = 1U;
@@ -353,10 +321,10 @@ static void control_stop(void)
 }
 
 /* ========================================================================== */
-/* ======================= BLUETOOTH PROGRAM BEGIN ========================== */
+/* ============ 旧电脑端二进制蓝牙协议（当前已禁用） ============ */
 /* ========================================================================== */
-#if BLUETOOTH_BINARY_PROTOCOL
-/* HC-05 protocol used by the desktop Bluetooth debug assistant. */
+#if 0 /* 旧电脑端二进制蓝牙协议：当前停用 */
+/* 电脑端蓝牙调试助手使用的 HC-05 协议。 */
 static float get_speed_abs(void)
 {
     return (base_speed < 0.0f) ? -base_speed : base_speed;
@@ -449,7 +417,7 @@ static void process_serial_command(void)
             result = SERIAL_RESULT_UNSAFE;
         } else {
             float value = (float)payload_i16(command.payload) / 100.0f;
-            /* The current car uses a positive physical forward speed. */
+            /* 当前小车以正值表示实车前进速度。 */
             if ((value < 0.5f) || (value > 20.0f)) result = SERIAL_RESULT_BAD_RANGE;
             else base_speed = value;
         }
@@ -557,7 +525,7 @@ static void process_serial_command(void)
 
     case SERIAL_CMD_SAVE_PROFILE:
     case SERIAL_CMD_LOAD_PROFILE:
-        /* Flash persistence needs a linker-reserved page before it is enabled. */
+        /* 启用闪存持久化前需要在链接器中预留存储页。 */
         result = SERIAL_RESULT_UNSUPPORTED;
         break;
 
@@ -621,7 +589,7 @@ static void bluetooth_send_periodic_telemetry(void)
 }
 #endif
 /* ========================================================================== */
-/* ======================== BLUETOOTH PROGRAM END =========================== */
+/* ========== 旧电脑端二进制蓝牙协议结束（当前已禁用） ========== */
 /* ========================================================================== */
 
 int main(void)
@@ -632,21 +600,19 @@ int main(void)
     hal_encoder_init();//编码器初始化
 
 /* ========================================================================== */
-/* ======================= BLUETOOTH EXECUTE BEGIN ========================== */
+/* ===== 旧电脑端二进制协议服务；当前已由预处理条件排除 ===== */
 /* ========================================================================== */
-    /* Initializes UART_EXTEND framing, RX parsing and the non-blocking TX queue. */
-    serial_init();
+    /* serial_init(); -- 蓝牙/串口通信当前停用 */
 /* ========================================================================== */
-/* ======================== BLUETOOTH EXECUTE END =========================== */
+/* ===== 手机文本发送服务停用结束 ===== */
 /* ========================================================================== */
 
     OLED_Init();//oled屏幕初始化
     OLED_Clear();//oled屏幕刷新
     MPU6050_Init();
     // WIT_Init();//维特陀螺仪初始化
-#if VOFA_DIAGNOSTIC_ENABLE
-    serial_printf("\r\n=== VOFA FIREWATER READY (UART3 9600) ===\r\n");
-#endif
+    /* serial_printf("\\r\\n=== VOFA FIREWATER READY (UART3 9600) ===\\r\\n");
+     * 蓝牙/VOFA 文本输出当前停用。 */
 
     PID_Init(&pid);//初始化PID控制器
     PID_SetMode(&pid, NAV_MODE_LINE);
@@ -656,7 +622,7 @@ int main(void)
     /* D 从 0.001 小幅提高到 0.0015：车偏离轨迹时更早加大修正，
      * 回线时则更早减小修正，用于抑制直线左右摆。仍由 2.0 的限幅
      * 限制单次灰度跳变造成的最大差速。 */
-    PID_SetLine_P(&pid, 0.003f, 0.0015f, 2.0f);
+    PID_SetLine_P(&pid, 0.0025f, 0.0008f, 1.5f);
     /* 新车前进时编码器计数为负，反馈会在进入内环前统一换算为正。
      * 编码器每 10 ms 只有几个脉冲，速度环 D=20 会把量化跳变放大成
      * PWM 正反跳变，因此先禁用速度环微分项。 */
@@ -667,20 +633,16 @@ int main(void)
 
     while (1) {
 /* ========================================================================== */
-/* ======================= BLUETOOTH EXECUTE BEGIN ========================== */
+/* ===== 旧二进制遥测和手机文本实时数据均已停用 ===== */
 /* ========================================================================== */
-#if BLUETOOTH_BINARY_PROTOCOL
-        bluetooth_service_commands();
-#elif VOFA_DIAGNOSTIC_ENABLE
-        serial_service_tx();
-#endif
+        /* bluetooth_service_commands(); / serial_service_tx();
+         * 蓝牙/串口收发服务当前停用。 */
 /* ========================================================================== */
-/* ======================== BLUETOOTH EXECUTE END =========================== */
+/* ===== 手机文本实时数据发送停用结束 ===== */
 /* ========================================================================== */
 
         if (flag_10ms) {
             flag_10ms = 0;
-            control_tick_10ms++;
 
             Key_Scan();
             if (Key_Down == 0x01) {
@@ -689,29 +651,35 @@ int main(void)
             if (Key_Down == 0x02) {
                 control_start();
             }
-            if (Key_Down == 0x04) {
-#if VOFA_DIAGNOSTIC_ENABLE
-                vofa_next_group();
-#endif
-            }
-            /* IMU data is diagnostic only; mark it invalid until this tick
-             * obtains and publishes a verified sample. */
-            imu_valid = 0U;
 
-            /* Always sample these inputs, including while stopped. This lets
-             * the serial log verify sensor levels and hand-turned encoders. */
+            /* 无论是否停车都采样这些输入，便于验证传感器电平和手动转动
+             * 编码器时的反馈。 */
             {
-                /* Snapshot of all six line sensors for this 10 ms control period. */
+                /* 当前 10 ms 控制周期内六路循迹传感器的快照。 */
                 uint8_t raw = track_get_raw();
-                /* Position, loss detection and corner logic must use the
-                 * same sensor snapshot.  Reading GPIO twice can otherwise
-                 * make a moving line look both present and lost in one tick. */
-                /* Signed lateral line offset derived from raw; 0 represents the centre. */
+                /* 位置计算、丢线检测和弯道逻辑必须使用同一份传感器快照。
+                 * 否则同一周期内两次读取 GPIO 时，移动中的线可能同时被
+                 * 误判为存在和丢失。 */
+                /* 由原始位图计算出的带符号横向线偏移；0 表示居中。 */
                 int16_t line_pos = track_get_position_from_raw(raw);
-                /* Raw left/right encoder increments measured during this control period. */
+                /* 相对于 Key2 启动时记录线位置的偏差。 */
+                int16_t line_error;
+                /* 当前控制周期内测得的原始左右编码器增量。 */
                 encoder_speed_t enc;
 
                 hal_encoder_get_speed(&enc);
+
+            /* 六路阵列没有正好位于机械中心的探头。黑线起始只压到第 3
+             * 或第 4 路时，虽然小车居中，原始位置仍会是 +/-500。首次
+             * 记录这个有效起始位置，避免 Key2 后立即产生错误左右修正。 */
+            if (running && !line_center_calibrated && (raw != 0U)) {
+                line_center_offset = line_pos;
+                line_center_calibrated = 1U;
+                pid.line_last_error = 0.0f;
+                pid.delta_speed = 0.0f;
+                pid.filter_output = 0.0f;
+            }
+            line_error = (int16_t)(line_pos - line_center_offset);
 
             if (turn_cooldown_ticks > 0) {
                 turn_cooldown_ticks--;
@@ -730,11 +698,9 @@ int main(void)
             } else if (running) {
                 /* ---- 直角/锐角状态机 ---- */
 #if TURN_DIAGNOSTIC_MODE
-                /* Diagnostic run: state 0 only. A loss deliberately does not
-                 * reuse the last line position to start a blind turn. A
-                 * single all-white sample is common while tape crosses the
-                 * sensor spacing, so keep the last steering command for a
-                 * short grace interval instead of resetting it immediately. */
+                /* 诊断运行：只使用状态 0。丢线时不复用最后线位置盲目转弯。
+                 * 黑线越过探头间距时出现一次全白很常见，因此短暂保留上次
+                 * 转向命令，而不是立即清零。 */
                 turn_state = 0U;
                 turn_dir = 0;
                 turn_arm_ticks = 0U;
@@ -747,24 +713,21 @@ int main(void)
                         line_lost_ticks++;
                     }
                     if (line_lost_ticks >= LINE_LOST_HOLD_TICKS) {
-                        /* A sustained loss is handled conservatively. Do not
-                         * overwrite filter_output: allowing it to decay in
-                         * InnerLoop_Update avoids a sudden steering step. */
+                        /* 对持续丢线采用保守处理。不覆盖 filter_output，
+                         * 让它在 InnerLoop_Update 中自然衰减，避免转向突变。 */
                         pid.delta_speed = 0.0f;
                     }
                 } else {
                     line_lost_ticks = 0U;
-                    OuterLoop_Update_Line(&pid, -(float)line_pos);
+                    OuterLoop_Update_Line(&pid, -(float)line_error);
                 }
 #else
                 switch (turn_state) {
                 case 0: /* 正常循迹 */
                     if (raw == 0U) {
-                        /* A single all-white sample is common at a sensor
-                         * boundary.  Do not convert it into a blind pivot;
-                         * require consecutive loss samples and use only the
-                         * last valid, clearly off-centre position for the
-                         * direction decision. */
+                        /* 传感器边界处出现一次全白很常见，不能据此盲目原地转。
+                         * 必须连续确认丢线，并只使用最后一次有效且明显偏离
+                         * 中心的位置来决定方向。 */
                         if (line_lost_ticks < LINE_LOST_HOLD_TICKS) {
                             line_lost_ticks++;
                         }
@@ -772,29 +735,25 @@ int main(void)
                             turn_lost_ticks++;
                         }
                         if ((turn_lost_ticks >= TURN_LOST_CONFIRM_TICKS)
-                            && (line_pos <= -lost_turn_pos_threshold)) {
+                            && (line_error <= -lost_turn_pos_threshold)) {
                             turn_dir = 1;
                             enter_forced_turn();
                         } else if ((turn_lost_ticks >= TURN_LOST_CONFIRM_TICKS)
-                                   && (line_pos >= lost_turn_pos_threshold)) {
+                                   && (line_error >= lost_turn_pos_threshold)) {
                             turn_dir = -1;
                             enter_forced_turn();
                         } else if (line_lost_ticks >= LINE_LOST_HOLD_TICKS) {
-                            /* A sustained, centred loss cannot provide a
-                             * safe turn direction. Let the inner-loop filter
-                             * decay instead of imposing a steering step. */
+                            /* 持续且居中的丢线无法提供可靠转向方向。让内环
+                             * 滤波输出自然衰减，而不是施加突变转向。 */
                             pid.delta_speed = 0.0f;
                         }
                     } else {
                         turn_lost_ticks = 0U;
                         line_lost_ticks = 0U;
-                        OuterLoop_Update_Line(&pid, -(float)line_pos);
+                        OuterLoop_Update_Line(&pid, -(float)line_error);
 
-                        /* 锐角的方向必须在“线还可见”时确定。过去的实现
-                         * 等全白后才用 last_position 猜方向；灰度阵列扫过
-                         * 尖端时，最后的加权位置可能已经翻到对侧，导致
-                         * 应右转却强制左转。逻辑 raw 的 bit0 是车左外侧、
-                         * bit5 是车右外侧；delta 正为左转、负为右转。 */
+                        /* 锐角方向与正常循迹保持一致：左侧黑线时给右转
+                         * 命令，右侧黑线时给左转命令。 */
                         if ((turn_cooldown_ticks == 0U)
                             && (turn_startup_ticks >= TURN_STARTUP_SETTLE_TICKS)
                             && (turn_center_recent_ticks > 0U)
@@ -802,9 +761,9 @@ int main(void)
                             int8_t candidate_dir = 0;
 
                             if ((raw & 0x21U) == 0x01U) {
-                                candidate_dir = 1;   /* 左外侧 → 左锐角 */
+                                candidate_dir = 1;   /* 左外侧 → 右转 */
                             } else if ((raw & 0x21U) == 0x20U) {
-                                candidate_dir = -1;  /* 右外侧 → 右锐角 */
+                                candidate_dir = -1;  /* 右外侧 → 左转 */
                             }
 
                             if (candidate_dir != 0) {
@@ -842,7 +801,7 @@ int main(void)
                     } else {
                         turn_lost_ticks = 0U;
                         turn_arm_elapsed_ticks++;
-                        OuterLoop_Update_Line(&pid, -(float)line_pos);
+                        OuterLoop_Update_Line(&pid, -(float)line_error);
 
                         /* 回到中间或等候太久说明只是普通弯道/误触发，
                          * 取消预判并继续正常循线。 */
@@ -859,25 +818,48 @@ int main(void)
                         turn_force_ticks++;
                     }
                     if (turn_force_ticks >= TURN_FORCE_TIMEOUT_TICKS) {
-                        /* No centre-line reacquisition means the predicted
-                         * corner direction was wrong or the line was lost.
-                         * Stop safely instead of pivoting forever. */
+                        /* 未重新扫到中线说明预判方向错误或真正丢线；安全停车，
+                         * 避免持续单侧转向。 */
                         control_stop();
-                    } else if ((turn_force_ticks >= turn_min_ticks) && (raw & 0x0CU)) {
+                    } else if ((turn_force_ticks >= turn_min_ticks)
+                               && ((raw & 0x0CU) != 0U)) {
+                        /* 入弯前的旧直线也可能被外侧探头继续扫到，不能以
+                         * 任意非零 raw 退出。至少强转 120 ms，并确认中心
+                         * 两路重新扫到线后进入回线确认状态。 */
                         if (++turn_reacquire_ticks >= turn_center_confirm_ticks) {
-                            turn_state = 0U;
-                            turn_dir = 0;
+                            turn_state = 3U;
                             turn_reacquire_ticks = 0U;
-                            turn_cooldown_ticks = turn_cooldown_limit_ticks;
+                            turn_recover_ticks = 0U;
                             pid.filter_output = 0.0f;
+                            pid.delta_speed = 0.0f;
+                            OuterLoop_Update_Line(&pid, -(float)line_error);
                         }
                     } else {
                         turn_reacquire_ticks = 0U;
                     }
                     break;
 
-                /* Keep a defensive default in case corrupted state memory is
-                 * ever observed; this path cannot change motor direction. */
+                case 3: /* 已扫到中线，确认新线没有再次丢失 */
+                    if (raw == 0U) {
+                        /* 中线可能只是从旧线末端短暂扫过。保留原转向方向，
+                         * 立刻回到强转，而不是清状态后向错误方向漂走。 */
+                        turn_state = 2U;
+                        turn_reacquire_ticks = 0U;
+                        turn_recover_ticks = 0U;
+                        pid.filter_output = 0.0f;
+                        pid.delta_speed = turn_dir * get_turn_delta();
+                    } else {
+                        OuterLoop_Update_Line(&pid, -(float)line_error);
+                        if (++turn_recover_ticks >= TURN_RECOVER_CONFIRM_TICKS) {
+                            turn_state = 0U;
+                            turn_dir = 0;
+                            turn_recover_ticks = 0U;
+                            turn_cooldown_ticks = turn_cooldown_limit_ticks;
+                        }
+                    }
+                    break;
+
+                /* 防御性默认分支：即使状态变量异常，也不会改变电机方向。 */
                 default:
                     cancel_turn_arm();
                     break;
@@ -888,9 +870,9 @@ int main(void)
                 /* 不改电机输出方向，也不改编码器底层计数；仅统一速度环
                  * 的物理约定：车实际前进的速度为正。新车的原始编码器
                  * 在前进时为负，所以在这里转换后再参与闭环。 */
-                /* Left encoder speed converted so physical forward motion is positive. */
+                /* 转换左编码器速度，使实车前进为正值。 */
                 int16_t left_forward_speed = (int16_t)-enc.left;
-                /* Right encoder speed converted so physical forward motion is positive. */
+                /* 转换右编码器速度，使实车前进为正值。 */
                 int16_t right_forward_speed = (int16_t)-enc.right;
 
                 /* 正常地面实测为 0~8 脉冲/10 ms；-141 这类同步跳变是
@@ -914,16 +896,14 @@ int main(void)
             }
 
 /* ========================================================================== */
-/* ======================= BLUETOOTH EXECUTE BEGIN ========================== */
+/* ========================= 蓝牙执行区开始 ================================ */
 /* ========================================================================== */
-#if BLUETOOTH_BINARY_PROTOCOL
-                bluetooth_capture_telemetry_inputs(raw, line_pos, &enc);
-                bluetooth_send_periodic_telemetry();
-#elif VOFA_DIAGNOSTIC_ENABLE
-                vofa_send_group(raw, line_pos, &enc);
-#endif
+                /* bluetooth_capture_telemetry_inputs();
+                 * bluetooth_send_periodic_telemetry();
+                 * phone_send_telemetry();
+                 * 蓝牙/串口实时数据发送当前停用。 */
 /* ========================================================================== */
-/* ======================== BLUETOOTH EXECUTE END =========================== */
+/* ========================== 蓝牙执行区结束 ================================ */
 /* ========================================================================== */
             }
 

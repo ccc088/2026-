@@ -26,8 +26,9 @@ static int16_t last_position = 0;
 
 #define TRACK_PORT   GPIO_Tracking_PORT
 
-/* The new car's sensor connector is physically mirrored: GPIO Track1 is at
- * the vehicle's right edge and GPIO Track6 is at its left edge. */
+/* The connector is physically mirrored: GPIO Track1 is at the vehicle's
+ * right edge and GPIO Track6 is at its left edge. */
+#if TRACK_SENSOR_ORDER_REVERSED
 static uint8_t track_reverse_bits(uint8_t raw)
 {
     uint8_t reversed = 0U;
@@ -40,6 +41,7 @@ static uint8_t track_reverse_bits(uint8_t raw)
     if (raw & 0x20U) reversed |= 0x01U;
     return reversed;
 }
+#endif
 
 /* ================================================================
  *  公开接口
