@@ -1,6 +1,6 @@
 /**
  * @file serial.h
- * @brief UART_EXTEND (HC-05) binary telemetry and command transport.
+ * @brief UART3 上的蓝牙二进制遥测与命令传输。
  *
  * Frame: AA 55 | type | sequence | payload length | payload | CRC16-IBM LE.
  * The transport only queues validated frames. Control decisions stay in
@@ -73,6 +73,17 @@ typedef struct {
     float yaw;
     int16_t gyro_z;
     uint8_t imu_valid;
+    /* UART1 串口循迹模块的链路状态，供蓝牙诊断使用。 */
+    uint8_t uart_wire_raw;
+    uint8_t uart_has_data;
+    uint16_t uart_rx_count;
+    uint16_t uart_request_count;
+    /* 主控制层状态：用于将传感器、循迹、速度环和题目状态放在同一帧中。 */
+    uint8_t line_lost_ticks;
+    uint8_t selected_task;
+    uint8_t task_state;
+    int16_t line_error;
+    float line_filter_output;
 } serial_telemetry_t;
 
 typedef struct {

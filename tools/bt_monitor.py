@@ -114,23 +114,27 @@ class Monitor:
                     self.print_config(sequence, payload)
 
     def print_telemetry(self, payload):
-        if len(payload) != 31:
+        if len(payload) != 44:
             print("Telemetry length error:", len(payload))
             return
-        values = struct.unpack("<IBBbB" + "h" * 11 + "B", payload)
+        values = struct.unpack("<IBBbB" + "h" * 11 + "B" + "BBHHBBBhh", payload)
         row = {
-            "tick_10ms": values[0], "running": values[1], "turn_state": values[2],
-            "turn_dir": values[3], "raw": "0x%02X" % values[4], "line_pos": values[5],
-            "base": values[6] / 100.0, "delta": values[7] / 100.0,
+            "tick_10ms": values[0], "running": values[1],
+            "turn_state": values[2], "turn_dir": values[3],
+            "logic_raw": "0x%02X" % values[4], "line_pos": values[5],
+            "base_speed": values[6] / 100.0, "delta_speed": values[7] / 100.0,
             "left_target": values[8] / 100.0, "right_target": values[9] / 100.0,
             "encoder_left": values[10], "encoder_right": values[11],
             "pwm_left": values[12], "pwm_right": values[13],
-            "yaw": values[14] / 10.0, "gyro_z": values[15], "imu_valid": values[16],
+            "uart_raw": "0x%02X" % values[17], "uart_valid": values[18],
+            "rx_count": values[19], "request_count": values[20],
+            "lost_ticks": values[21], "task": values[22], "task_state": values[23],
+            "line_error": values[24], "filter_output": values[25] / 100.0,
         }
-        print("T=%(tick_10ms)d R=%(running)d S=%(turn_state)d D=%(turn_dir)d %(raw)s "
-              "P=%(line_pos)d d=%(delta).2f LT=%(left_target).2f RT=%(right_target).2f "
-              "EL=%(encoder_left)d ER=%(encoder_right)d PL=%(pwm_left)d PR=%(pwm_right)d "
-              "Y=%(yaw).1f G=%(gyro_z)d V=%(imu_valid)d" % row)
+        print("T=%(tick_10ms)d R=%(running)d TASK=%(task)d/%(task_state)d TURN=%(turn_state)d/%(turn_dir)d "
+              "UART=%(uart_raw)s OK=%(uart_valid)d LOGIC=%(logic_raw)s POS/ERR=%(line_pos)d/%(line_error)d "
+              "LOST=%(lost_ticks)d DELTA/FILT=%(delta_speed).2f/%(filter_output).2f TARGET=%(left_target).2f/%(right_target).2f "
+              "ENC=%(encoder_left)d/%(encoder_right)d PWM=%(pwm_left)d/%(pwm_right)d RX/REQ=%(rx_count)d/%(request_count)d" % row)
         if self.log_file:
             if self.writer is None:
                 self.writer = csv.DictWriter(self.log_file, fieldnames=row.keys())

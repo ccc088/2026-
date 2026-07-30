@@ -34,13 +34,27 @@ const UART2    = UART.addInstance();
 /**
  * Write custom configuration values to the imported modules.
  */
+const divider9       = system.clockTree["UDIV"];
+divider9.divideValue = 2;
+
+const mux4       = system.clockTree["EXHFMUX"];
+mux4.inputSelect = "EXHFMUX_XTAL";
+
+const mux8       = system.clockTree["HSCLKMUX"];
+mux8.inputSelect = "HSCLKMUX_SYSPLL2X";
+
+const mux12       = system.clockTree["SYSPLLMUX"];
+mux12.inputSelect = "zSYSPLLMUX_HFCLK";
+
+const pinFunction4       = system.clockTree["HFXT"];
+pinFunction4.enable      = true;
+pinFunction4.inputFreq   = 40;
+pinFunction4.HFXTStartup = 10;
+
 
 CAPTURE1.$name                            = "CAPTURE_ENCODER_la";
 CAPTURE1.ccIndex                          = 1;
 CAPTURE1.captMode                         = "EDGE_TIME_UP";
-/* encoder.c decodes direction only on A-phase rising edges.  Capturing both
- * edges makes one quadrature period produce opposite count decisions. */
-CAPTURE1.captEdgeDetection                = "RISING";
 CAPTURE1.peripheral.$assignAllowConflicts = "TIMG0";
 CAPTURE1.peripheral.ccp1Pin.$assign       = "PA24";
 CAPTURE1.ccp1PinConfig.$name              = "ti_driverlib_gpio_GPIOPinGeneric8";
@@ -57,7 +71,6 @@ CAPTURE2.ccp0PinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric9
 CAPTURE3.$name                            = "CAPTURE_ENCODER_ra";
 CAPTURE3.ccIndex                          = 1;
 CAPTURE3.captMode                         = "EDGE_TIME_UP";
-CAPTURE3.captEdgeDetection                = "RISING";
 CAPTURE3.peripheral.$assignAllowConflicts = "TIMG8";
 CAPTURE3.peripheral.ccp1Pin.$assign       = "PB7";
 CAPTURE3.ccp1PinConfig.$name              = "ti_driverlib_gpio_GPIOPinGeneric10";
@@ -219,12 +232,12 @@ PWM2.ccp0PinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric6";
 PWM2.peripheral.$assign                 = "TIMG7";
 
 SYSCTL.forceDefaultClkConfig = true;
+SYSCTL.clockTreeEn           = true;
 
 UART1.$name                            = "UART_JY901s";
-UART1.targetBaudRate                   = 115200;
 UART1.enableFIFO                       = true;
 UART1.rxFifoThreshold                  = "DL_UART_RX_FIFO_LEVEL_ONE_ENTRY";
-UART1.enableInternalLoopback           = true;
+UART1.targetBaudRate                   = 115200;
 UART1.enableDMATX                      = false;
 UART1.enabledDMARXTriggers             = "DL_UART_DMA_INTERRUPT_RX";
 UART1.peripheral.$assign               = "UART1";
@@ -247,6 +260,7 @@ UART1.DMA_CHANNEL_RX.addressMode       = "f2b";
 UART2.$name                            = "UART_EXTEND";
 UART2.enableFIFO                       = true;
 UART2.rxFifoThreshold                  = "DL_UART_RX_FIFO_LEVEL_ONE_ENTRY";
+UART2.targetBaudRate                   = 9600;
 UART2.peripheral.$assign               = "UART3";
 UART2.txPinConfig.direction            = scripting.forceWrite("OUTPUT");
 UART2.txPinConfig.hideOutputInversion  = scripting.forceWrite(false);
@@ -263,32 +277,34 @@ UART2.rxPinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric13";
  * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
  * re-solve from scratch.
  */
-Board.peripheral.$suggestSolution                = "DEBUGSS";
-Board.peripheral.swclkPin.$suggestSolution       = "PA20";
-Board.peripheral.swdioPin.$suggestSolution       = "PA19";
-CAPTURE2.peripheral.ccp0Pin.$suggestSolution     = "PA23";
-GPIO1.associatedPins[0].pin.$suggestSolution     = "PA15";
-GPIO1.associatedPins[1].pin.$suggestSolution     = "PA16";
-GPIO1.associatedPins[2].pin.$suggestSolution     = "PA18";
-GPIO1.associatedPins[3].pin.$suggestSolution     = "PA21";
-GPIO2.associatedPins[0].pin.$suggestSolution     = "PA25";
-GPIO2.associatedPins[1].pin.$suggestSolution     = "PA27";
-GPIO2.associatedPins[2].pin.$suggestSolution     = "PA12";
-GPIO3.associatedPins[0].pin.$suggestSolution     = "PA28";
-GPIO3.associatedPins[1].pin.$suggestSolution     = "PA31";
-GPIO3.associatedPins[2].pin.$suggestSolution     = "PA22";
-GPIO3.associatedPins[3].pin.$suggestSolution     = "PA29";
-GPIO3.associatedPins[4].pin.$suggestSolution     = "PA11";
-GPIO3.associatedPins[5].pin.$suggestSolution     = "PA10";
-GPIO4.associatedPins[0].pin.$suggestSolution     = "PB18";
-GPIO4.associatedPins[1].pin.$suggestSolution     = "PB19";
-GPIO4.associatedPins[2].pin.$suggestSolution     = "PB20";
-GPIO4.associatedPins[3].pin.$suggestSolution     = "PB24";
-GPIO4.associatedPins[4].pin.$suggestSolution     = "PB8";
-GPIO4.associatedPins[5].pin.$suggestSolution     = "PB9";
-I2C2.peripheral.$suggestSolution                 = "I2C1";
-PWM2.peripheral.ccp0Pin.$suggestSolution         = "PA17";
-SYSCTL.peripheral.$suggestSolution               = "SYSCTL";
-UART1.DMA_CHANNEL_RX.peripheral.$suggestSolution = "DMA_CH0";
-UART2.peripheral.rxPin.$suggestSolution          = "PA13";
-UART2.peripheral.txPin.$suggestSolution          = "PA26";
+pinFunction4.peripheral.$suggestSolution           = "SYSCTL";
+pinFunction4.peripheral.hfxInPin.$suggestSolution  = "PA5";
+pinFunction4.peripheral.hfxOutPin.$suggestSolution = "PA6";
+Board.peripheral.$suggestSolution                  = "DEBUGSS";
+Board.peripheral.swclkPin.$suggestSolution         = "PA20";
+Board.peripheral.swdioPin.$suggestSolution         = "PA19";
+CAPTURE2.peripheral.ccp0Pin.$suggestSolution       = "PA23";
+GPIO1.associatedPins[0].pin.$suggestSolution       = "PA15";
+GPIO1.associatedPins[1].pin.$suggestSolution       = "PA16";
+GPIO1.associatedPins[2].pin.$suggestSolution       = "PA18";
+GPIO1.associatedPins[3].pin.$suggestSolution       = "PA21";
+GPIO2.associatedPins[0].pin.$suggestSolution       = "PA25";
+GPIO2.associatedPins[1].pin.$suggestSolution       = "PA27";
+GPIO2.associatedPins[2].pin.$suggestSolution       = "PA12";
+GPIO3.associatedPins[0].pin.$suggestSolution       = "PA28";
+GPIO3.associatedPins[1].pin.$suggestSolution       = "PA31";
+GPIO3.associatedPins[2].pin.$suggestSolution       = "PA22";
+GPIO3.associatedPins[3].pin.$suggestSolution       = "PA29";
+GPIO3.associatedPins[4].pin.$suggestSolution       = "PA11";
+GPIO3.associatedPins[5].pin.$suggestSolution       = "PA10";
+GPIO4.associatedPins[0].pin.$suggestSolution       = "PB18";
+GPIO4.associatedPins[1].pin.$suggestSolution       = "PB19";
+GPIO4.associatedPins[2].pin.$suggestSolution       = "PB20";
+GPIO4.associatedPins[3].pin.$suggestSolution       = "PB24";
+GPIO4.associatedPins[4].pin.$suggestSolution       = "PB8";
+GPIO4.associatedPins[5].pin.$suggestSolution       = "PB9";
+I2C2.peripheral.$suggestSolution                   = "I2C1";
+PWM2.peripheral.ccp0Pin.$suggestSolution           = "PA17";
+UART1.DMA_CHANNEL_RX.peripheral.$suggestSolution   = "DMA_CH0";
+UART2.peripheral.rxPin.$suggestSolution            = "PA13";
+UART2.peripheral.txPin.$suggestSolution            = "PA26";

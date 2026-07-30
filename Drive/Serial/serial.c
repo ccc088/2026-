@@ -11,6 +11,8 @@
 #define SERIAL_SOF1             0x55U
 #define SERIAL_MAX_PAYLOAD       48U
 #define SERIAL_TX_BUFFER_SIZE   512U
+/* 蓝牙模块恢复接到 UART3；原 WIT UART1 专供串口循迹模块。 */
+#define SERIAL_UART_INST         UART_EXTEND_INST
 
 typedef enum {
     RX_WAIT_SOF0 = 0,
@@ -150,13 +152,13 @@ static void serial_flush_tx(void)
     uint16_t contiguous;
     uint32_t written;
 
-    if ((tx_head == tx_tail) || DL_UART_Main_isTXFIFOFull(UART_EXTEND_INST)) {
+    if ((tx_head == tx_tail) || DL_UART_Main_isTXFIFOFull(SERIAL_UART_INST)) {
         return;
     }
 
     contiguous = (tx_head > tx_tail) ? (uint16_t)(tx_head - tx_tail)
                                       : (uint16_t)(SERIAL_TX_BUFFER_SIZE - tx_tail);
-    written = DL_UART_Main_fillTXFIFO(UART_EXTEND_INST, &tx_buffer[tx_tail], contiguous);
+    written = DL_UART_Main_fillTXFIFO(SERIAL_UART_INST, &tx_buffer[tx_tail], contiguous);
     tx_tail = (uint16_t)((tx_tail + written) % SERIAL_TX_BUFFER_SIZE);
 }
 
@@ -268,9 +270,9 @@ void serial_init(void)
 void serial_poll(void)
 {
     serial_flush_tx();
-    while (!DL_UART_Main_isRXFIFOEmpty(UART_EXTEND_INST)) {
+    while (!DL_UART_Main_isRXFIFOEmpty(SERIAL_UART_INST)) {
         rx_byte_count++;
-        rx_byte((uint8_t)DL_UART_Main_receiveData(UART_EXTEND_INST));
+        rx_byte((uint8_t)DL_UART_Main_receiveData(SERIAL_UART_INST));
     }
     serial_flush_tx();
 }
@@ -292,7 +294,7 @@ bool serial_take_command(serial_command_t *command)
 
 bool serial_send_telemetry(const serial_telemetry_t *telemetry)
 {
-    uint8_t payload[32];
+    uint8_t payload[48];
     uint8_t index = 0U;
 
     put_i32(payload, &index, (int32_t)telemetry->tick_10ms);
@@ -312,6 +314,15 @@ bool serial_send_telemetry(const serial_telemetry_t *telemetry)
     put_i16(payload, &index, scale_i16(telemetry->yaw, 10.0f));
     put_i16(payload, &index, telemetry->gyro_z);
     payload[index++] = telemetry->imu_valid;
+    payload[index++] = telemetry->uart_wire_raw;
+    payload[index++] = telemetry->uart_has_data;
+    put_u16(payload, &index, telemetry->uart_rx_count);
+    put_u16(payload, &index, telemetry->uart_request_count);
+    payload[index++] = telemetry->line_lost_ticks;
+    payload[index++] = telemetry->selected_task;
+    payload[index++] = telemetry->task_state;
+    put_i16(payload, &index, telemetry->line_error);
+    put_i16(payload, &index, scale_i16(telemetry->line_filter_output, 100.0f));
     return serial_send_frame(SERIAL_PACKET_TELEMETRY, 0U, payload, index);
 }
 

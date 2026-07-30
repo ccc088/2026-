@@ -23,7 +23,7 @@ import serial
 
 from bt_monitor import CMD, FrameParser, RESULT, frame, q
 
-TELEMETRY_FORMAT = "<IBBbB" + "h" * 11 + "B"
+TELEMETRY_FORMAT = "<IBBbB" + "h" * 11 + "B" + "BBHHBBBhh"
 CONFIG_FORMAT = "<BhiihhhHHHHhhhhhh"
 
 ACK_TEXT = {
@@ -36,14 +36,17 @@ ACK_TEXT = {
 }
 
 TELEMETRY_LABELS = (
-    ("running", "运行"), ("turn_state", "转弯状态"),
-    ("turn_dir", "转弯方向"), ("raw", "巡线原始值"),
-    ("line_pos", "线位置"), ("base", "基础速度"),
-    ("delta", "差速"), ("left_target", "左轮目标"),
-    ("right_target", "右轮目标"), ("encoder_left", "左编码器"),
-    ("encoder_right", "右编码器"), ("pwm_left", "左 PWM"),
-    ("pwm_right", "右 PWM"), ("yaw", "航向角"),
-    ("gyro_z", "角速度"), ("imu_valid", "陀螺仪有效"),
+    ("running", "车辆运行"), ("selected_task", "当前题目"),
+    ("task_state", "题目状态"), ("turn_state", "转弯状态"),
+    ("turn_dir", "转弯方向"), ("uart_wire_raw", "模块原始位图"),
+    ("uart_has_data", "UART1 已回包"), ("raw", "六路逻辑位图"),
+    ("line_pos", "线位置"), ("line_error", "循迹误差"),
+    ("line_lost_ticks", "连续丢线拍数"), ("filter_output", "滤波后差速"),
+    ("delta_speed", "原始差速"), ("base_speed", "实际基础速度"),
+    ("left_target", "左轮目标"), ("right_target", "右轮目标"),
+    ("encoder_left", "左编码器"), ("encoder_right", "右编码器"),
+    ("pwm_left", "左 PWM"), ("pwm_right", "右 PWM"),
+    ("uart_rx_count", "UART1 回包计数"), ("uart_request_count", "UART1 请求计数"),
 )
 
 
@@ -52,13 +55,19 @@ def decode_telemetry(payload):
         raise ValueError("遥测数据长度为 %d" % len(payload))
     values = struct.unpack(TELEMETRY_FORMAT, payload)
     return {
-        "tick_10ms": values[0], "running": values[1], "turn_state": values[2],
-        "turn_dir": values[3], "raw": "0x%02X" % values[4], "line_pos": values[5],
-        "base": values[6] / 100.0, "delta": values[7] / 100.0,
+        "tick_10ms": values[0], "running": values[1],
+        "turn_state": values[2], "turn_dir": values[3],
+        "raw": "0x%02X" % values[4], "line_pos": values[5],
+        "base_speed": values[6] / 100.0, "delta_speed": values[7] / 100.0,
         "left_target": values[8] / 100.0, "right_target": values[9] / 100.0,
         "encoder_left": values[10], "encoder_right": values[11],
         "pwm_left": values[12], "pwm_right": values[13],
         "yaw": values[14] / 10.0, "gyro_z": values[15], "imu_valid": values[16],
+        "uart_wire_raw": "0x%02X" % values[17], "uart_has_data": values[18],
+        "uart_rx_count": values[19], "uart_request_count": values[20],
+        "line_lost_ticks": values[21], "selected_task": values[22],
+        "task_state": values[23], "line_error": values[24],
+        "filter_output": values[25] / 100.0,
     }
 
 
@@ -105,8 +114,8 @@ class BluetoothAssistant:
         self.value_vars = {name: tk.StringVar(value="-") for name, _ in TELEMETRY_LABELS}
         self.param_vars = {
             "base": tk.StringVar(value="5"),
-            "line_kp": tk.StringVar(value="0.003"), "line_kd": tk.StringVar(value="0.001"),
-            "line_limit": tk.StringVar(value="2"), "turn_ratio": tk.StringVar(value="0.8"),
+            "line_kp": tk.StringVar(value="0.0010"), "line_kd": tk.StringVar(value="0.0001"),
+            "line_limit": tk.StringVar(value="1.2"), "turn_ratio": tk.StringVar(value="0.8"),
             "turn_speed": tk.StringVar(value="0.5"), "min_ticks": tk.StringVar(value="20"),
             "center_ticks": tk.StringVar(value="3"), "cooldown_ticks": tk.StringVar(value="12"),
             "lost_threshold": tk.StringVar(value="800"), "filter": tk.StringVar(value="0.3"),
@@ -328,8 +337,9 @@ class BluetoothAssistant:
                 self.value_vars[name].set(str(value))
         self.car_running = bool(state["running"])
         if not self.pending:
-            self.status_var.set("正在接收实时数据：运行=%s，转弯状态=%s" %
-                                ("是" if state["running"] else "否", state["turn_state"]))
+            self.status_var.set("正在接收整车状态：运行=%s，循迹回包=%s" %
+                                ("是" if state["running"] else "否",
+                                 "正常" if state["uart_has_data"] else "未收到"))
         if self.csv_writer is None:
             self.csv_writer = csv.DictWriter(self.csv_file, fieldnames=state.keys())
             self.csv_writer.writeheader()
@@ -339,11 +349,13 @@ class BluetoothAssistant:
         self.last_telemetry_at = time.monotonic()
         if time.monotonic() - self.last_telemetry_log >= 1.0:
             self.last_telemetry_log = time.monotonic()
-            self._append_log("状态：运行=%d，转弯=%d，方向=%d，巡线=%s，位置=%d，目标=%0.2f/%0.2f，编码器=%d/%d，PWM=%d/%d" %
-                             (state["running"], state["turn_state"], state["turn_dir"], state["raw"],
-                              state["line_pos"], state["left_target"], state["right_target"],
-                              state["encoder_left"], state["encoder_right"],
-                              state["pwm_left"], state["pwm_right"]))
+            self._append_log("整车：运行=%d，题目=%d/%d，转弯=%d/%d，原始=%s，逻辑=%s，位置/误差=%d/%d，丢线=%d，差速=%.2f/%.2f，目标=%.2f/%.2f，编码器=%d/%d，PWM=%d/%d，UART=%d/%d" %
+                             (state["running"], state["selected_task"], state["task_state"],
+                              state["turn_state"], state["turn_dir"], state["uart_wire_raw"], state["raw"],
+                              state["line_pos"], state["line_error"], state["line_lost_ticks"],
+                              state["delta_speed"], state["filter_output"], state["left_target"], state["right_target"],
+                              state["encoder_left"], state["encoder_right"], state["pwm_left"], state["pwm_right"],
+                              state["uart_rx_count"], state["uart_request_count"]))
 
     def _check_timeouts(self):
         now = time.monotonic()

@@ -227,8 +227,16 @@ void InnerLoop_Update(CascadePID_t *pid, float base_speed, float left_speed, flo
      * filter_alpha 越大 → 响应快但毛刺多
      * filter_alpha 越小 → 响应慢但更平滑
      * 当前 α=0.2: 每次仅用20%新值+80%旧值，滤掉高频噪声 */
-    pid->filter_output = pid->filter_alpha * pid->delta_speed
-                       + (1.0f - pid->filter_alpha) * pid->filter_output;
+    /* 二值循迹会在一个控制周期内从线的右侧跳到左侧。若仍按低通滤波
+     * 慢慢过零，滤波输出会在数十毫秒内保留旧转向，造成车已经该左转
+     * 时仍继续右转。只有方向翻转时立即切换；同向变化仍保持原有滤波。 */
+    if (((pid->delta_speed > 0.0f) && (pid->filter_output < 0.0f))
+        || ((pid->delta_speed < 0.0f) && (pid->filter_output > 0.0f))) {
+        pid->filter_output = pid->delta_speed;
+    } else {
+        pid->filter_output = pid->filter_alpha * pid->delta_speed
+                           + (1.0f - pid->filter_alpha) * pid->filter_output;
+    }
 
     float delta_speed = pid->filter_output;  // 滤波后的速度差
 
